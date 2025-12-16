@@ -10,6 +10,7 @@ class OrangTua extends Model
     use HasFactory;
 
     protected $table = 'orang_tua';
+    public $timestamps = false;
 
     protected $fillable = ['user_id', 'nama', 'telepon', 'email', 'alamat'];
 

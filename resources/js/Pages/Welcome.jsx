@@ -23,21 +23,12 @@ export default function Welcome({ auth }) {
                             Dashboard
                         </a>
                     ) : (
-                        <>
-                            <a
-                                href="/login"
-                                className="font-bold text-white hover:text-green-100 transition shadow-sm"
-                            >
-                                Log in
-                            </a>
-
-                            <a
-                                href="/register"
-                                className="font-bold text-white hover:text-green-100 transition shadow-sm"
-                            >
-                                Register
-                            </a>
-                        </>
+                        <a
+                            href="/login"
+                            className="font-bold text-white hover:text-green-100 transition shadow-sm"
+                        >
+                            Log in
+                        </a>
                     )}
                 </div>
 

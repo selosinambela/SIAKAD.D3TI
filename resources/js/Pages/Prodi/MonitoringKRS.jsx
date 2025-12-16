@@ -2,12 +2,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 
-export default function MonitoringKRS({ auth }) {
-    const monitoring = [
-        { nim: '230001', nama: 'Budi Santoso', status: 'Diajukan', sks: 20 },
-        { nim: '230002', nama: 'Siti Aminah', status: 'Disetujui', sks: 22 },
-        { nim: '230003', nama: 'Rudi Hartono', status: 'Draft', sks: 18 },
-    ];
+export default function MonitoringKRS({ auth, monitoring }) {
+    // monitoring prop is now passed from Controller
+    // const monitoring = [...] (Removed Dummy)
 
     return (
         <AuthenticatedLayout
@@ -39,7 +36,7 @@ export default function MonitoringKRS({ auth }) {
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{m.sks}</td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm">
                                                 <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${m.status === 'Disetujui' ? 'bg-green-100 text-green-800' :
-                                                        m.status === 'Diajukan' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
+                                                    m.status === 'Diajukan' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
                                                     }`}>
                                                     {m.status}
                                                 </span>

@@ -13,8 +13,9 @@ class Mahasiswa extends Model
     protected $primaryKey = 'nim';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
-    protected $fillable = ['nim', 'user_id', 'nama', 'alamat', 'telepon', 'orang_tua_id', 'prodi_id'];
+    protected $fillable = ['nim', 'user_id', 'nama', 'alamat', 'telepon', 'orang_tua_id', 'prodi_id', 'dosen_wali_nidn'];
 
     public function user()
     {
@@ -39,6 +40,11 @@ class Mahasiswa extends Model
     public function nilai()
     {
         return $this->hasMany(Nilai::class, 'mahasiswa_nim', 'nim');
+    }
+
+    public function dosenWali()
+    {
+        return $this->belongsTo(Dosen::class, 'dosen_wali_nidn', 'nidn');
     }
 
     public function absensi()

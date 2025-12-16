@@ -10,8 +10,8 @@ class ProdiController extends Controller
 {
     public function manajemenDosen()
     {
-        // Example logic: fetch all dosen
-        $dosen = User::where('role', 'dosen')->get();
+        // Fetch Users with role 'dosen' and include their Dosen profile
+        $dosen = User::where('role', 'dosen')->with('dosen')->get();
         return Inertia::render('Prodi/ManajemenDosen', [
             'dosen' => $dosen
         ]);
@@ -37,6 +37,28 @@ class ProdiController extends Controller
                 'total_mk' => $totalMataKuliah,
                 'distribution' => $mahasiswaPerSemester
             ]
+        ]);
+    }
+    public function monitoringKrs()
+    {
+        // Fetch all KRS with relations
+        $allKrs = \App\Models\Krs::with(['mahasiswa', 'mataKuliah'])
+                    ->orderBy('id', 'desc') // Fix: Krs has timestamps=false
+                    ->get();
+
+        $monitoringData = $allKrs->map(function ($krs) {
+            return [
+                'id' => $krs->id,
+                'nim' => $krs->mahasiswa_nim,
+                'nama' => $krs->mahasiswa->nama,
+                'status' => ucfirst($krs->status), // Draft, Diajukan, Disetujui
+                'sks' => $krs->mataKuliah->sum('sks'), // Calculate Total SKS
+                'semester' => $krs->semester
+            ];
+        });
+
+        return Inertia::render('Prodi/MonitoringKRS', [
+            'monitoring' => $monitoringData
         ]);
     }
 }

@@ -43,7 +43,7 @@ export default function Authenticated({ header, children }) {
         { name: 'Dashboard', route: 'dashboard', icon: 'home' },
         ...(user.role === 'mahasiswa' ? [
             { name: 'KRS', route: 'krs', icon: 'document-text' },
-            { name: 'KHS & Transkrip', route: 'khs', icon: 'clipboard-list' },
+            { name: 'KHS & Transkrip', href: '/khs', icon: 'clipboard-list' },
             { name: 'Jadwal Kuliah', route: 'jadwal', icon: 'calendar' },
             { name: 'Absensi', route: 'absensi', icon: 'clock' },
             { name: 'Tugas & Quiz', route: 'tugas', icon: 'pencil' },
@@ -51,6 +51,7 @@ export default function Authenticated({ header, children }) {
         ] : []),
         ...(user.role === 'dosen' ? [
             { name: 'Jadwal Mengajar', route: 'jadwal.dosen', icon: 'calendar' },
+            { name: 'Persetujuan KRS', route: 'krs.approval', icon: 'document-text' }, // NEW
             { name: 'Input Nilai', route: 'nilai', icon: 'pencil' },
             { name: 'Absensi Mhs', route: 'absensi', icon: 'users' },
             { name: 'Kelola Tugas', route: 'tugas', icon: 'clipboard-list' },
@@ -59,8 +60,9 @@ export default function Authenticated({ header, children }) {
             { name: 'Manajemen Kurikulum', route: 'kurikulum', icon: 'document-text' },
             { name: 'Monitoring KRS', route: 'krs.monitoring', icon: 'users' },
             // New Features
-            { name: 'Manajemen Dosen', route: 'dosen.manajemen', icon: 'user-group' },
-            { name: 'Laporan Akademik', route: 'laporan.akademik', icon: 'chart-bar' },
+            { name: 'Manajemen Dosen', route: 'prodi.manajemen_dosen', icon: 'user-group' },
+            { name: 'Laporan Akademik', route: 'prodi.laporan_akademik', icon: 'chart-bar' },
+            { name: 'Manajemen Pengguna', route: 'admin.users.index', icon: 'users' },
         ] : []),
         ...(user.role === 'orang_tua' ? [
             { name: 'Monitoring Nilai', route: 'monitoring.nilai', icon: 'chart-pie' },
@@ -94,21 +96,39 @@ export default function Authenticated({ header, children }) {
                 </div>
 
                 <nav className="mt-6 px-2 space-y-1">
-                    {menuItems.map((item, index) => (
-                        <Link
-                            key={index}
-                            href={item.route ? route(item.route) : '#'}
-                            className={`flex items-center py-3 px-4 rounded-lg transition-all duration-200 group ${route().current(item.route)
-                                ? 'bg-emerald-800 text-white shadow-md'
-                                : 'text-emerald-100 hover:bg-emerald-800 hover:text-white'
-                                }`}
-                        >
-                            <span className="w-6 h-6 flex-shrink-0 transition-transform group-hover:scale-110">
-                                <Icon name={item.icon} />
-                            </span>
-                            <span className={`ml-3 font-medium ${!isSidebarOpen && 'hidden'}`}>{item.name}</span>
-                        </Link>
-                    ))}
+                    {menuItems.map((item, index) => {
+                        // FORCE KHS to be a standard anchor tag
+                        if (item.name === 'KHS & Transkrip') {
+                            return (
+                                <a
+                                    key={index}
+                                    href="/khs"
+                                    className={`flex items-center py-3 px-4 rounded-lg transition-all duration-200 group text-emerald-100 hover:bg-emerald-800 hover:text-white ${window.location.pathname === '/khs' ? 'bg-emerald-800 text-white shadow-md' : ''}`}
+                                >
+                                    <span className="w-6 h-6 flex-shrink-0 transition-transform group-hover:scale-110">
+                                        <Icon name={item.icon} />
+                                    </span>
+                                    <span className={`ml-3 font-medium ${!isSidebarOpen && 'hidden'}`}>{item.name}</span>
+                                </a>
+                            );
+                        }
+
+                        return (
+                            <Link
+                                key={index}
+                                href={item.route ? route(item.route) : '#'}
+                                className={`flex items-center py-3 px-4 rounded-lg transition-all duration-200 group ${route().current(item.route)
+                                    ? 'bg-emerald-800 text-white shadow-md'
+                                    : 'text-emerald-100 hover:bg-emerald-800 hover:text-white'
+                                    }`}
+                            >
+                                <span className="w-6 h-6 flex-shrink-0 transition-transform group-hover:scale-110">
+                                    <Icon name={item.icon} />
+                                </span>
+                                <span className={`ml-3 font-medium ${!isSidebarOpen && 'hidden'}`}>{item.name}</span>
+                            </Link>
+                        );
+                    })}
                 </nav>
             </aside>
 
@@ -162,6 +182,17 @@ export default function Authenticated({ header, children }) {
                     {children}
                 </main>
             </div>
+            {/* Floating Action Button for DIRECT KHS ACCESS (Fail-safe) */}
+            <a
+                href="/khs"
+                className="fixed bottom-8 right-8 bg-red-600 text-white p-4 rounded-full shadow-2xl z-50 hover:bg-red-700 hover:scale-110 transition-transform animate-bounce border-4 border-white"
+                title="Akses Darurat KHS"
+            >
+                <div className="flex items-center space-x-2">
+                    <span className="text-2xl font-bold">📄</span>
+                    <span className="font-bold">BUKA KHS</span>
+                </div>
+            </a>
         </div>
     );
 }

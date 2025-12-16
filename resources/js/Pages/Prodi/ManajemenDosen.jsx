@@ -32,26 +32,27 @@ export default function ManajemenDosen({ auth, dosen }) {
                                         </tr>
                                     </thead>
                                     <tbody className="bg-white divide-y divide-gray-200">
-                                        {dosen.length > 0 ? (
-                                            dosen.map((dsn) => (
-                                                <tr key={dsn.id}>
+                                        {dosen && dosen.length > 0 ? (
+                                            dosen.map((user) => (
+                                                <tr key={user.id}>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <div className="flex items-center">
                                                             <div className="h-10 w-10 flex-shrink-0">
                                                                 <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">
-                                                                    {dsn.name.charAt(0)}
+                                                                    {user.username.charAt(0).toUpperCase()}
                                                                 </div>
                                                             </div>
                                                             <div className="ml-4">
-                                                                <div className="text-sm font-medium text-gray-900">{dsn.name}</div>
+                                                                {/* User model might not have 'name', using 'username' as fallback or check DB schema */}
+                                                                <div className="text-sm font-medium text-gray-900">{user.username}</div>
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                        <div className="text-sm text-gray-900">{dsn.username}</div>
+                                                        <div className="text-sm text-gray-900">{user.dosen?.nidn || '-'}</div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
-                                                        <div className="text-sm text-gray-500">{dsn.email}</div>
+                                                        <div className="text-sm text-gray-500">{user.email}</div>
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">

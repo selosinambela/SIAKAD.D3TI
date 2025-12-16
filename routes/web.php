@@ -7,14 +7,6 @@ use Inertia\Inertia;
 use App\Http\Controllers\DashboardController;
 use App\Models\User;
 
-
-
-
-
-
-
-
-
 Route::get('/', function () {
     return Inertia::render('Welcome', [
         'canLogin' => Route::has('login'),
@@ -70,17 +62,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/jadwal', [App\Http\Controllers\JadwalController::class, 'index'])->name('jadwal');
     Route::get('/dosen/jadwal', [App\Http\Controllers\JadwalController::class, 'indexDosen'])->name('jadwal.dosen');
     
-
-
-
-
-    // Prodi Routes
+    // Fitur Khusus PRODI
     Route::middleware(['role:prodi'])->group(function () {
         Route::get('/kurikulum', function() { return Inertia::render('Prodi/Kurikulum'); })->name('kurikulum');
-        Route::get('/krs-monitoring', function() { return Inertia::render('Prodi/MonitoringKRS'); })->name('krs.monitoring');
-        // New Features
-        Route::get('/dosen/manajemen', [App\Http\Controllers\ProdiController::class, 'manajemenDosen'])->name('dosen.manajemen');
-        Route::get('/laporan/akademik', [App\Http\Controllers\ProdiController::class, 'laporanAkademik'])->name('laporan.akademik');
+        Route::get('/krs-monitoring', [App\Http\Controllers\ProdiController::class, 'monitoringKrs'])->name('krs.monitoring');
+        Route::get('/manajemen-dosen', [App\Http\Controllers\ProdiController::class, 'manajemenDosen'])->name('prodi.manajemen_dosen');
+        Route::get('/laporan-akademik', [App\Http\Controllers\ProdiController::class, 'laporanAkademik'])->name('prodi.laporan_akademik');
+        // User Management
+        Route::resource('admin/users', App\Http\Controllers\AdminUserController::class)->names('admin.users');
     });
 
     // Orang Tua Routes

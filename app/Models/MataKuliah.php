@@ -22,4 +22,14 @@ class MataKuliah extends Model
     {
         return $this->belongsToMany(Krs::class, 'krs_detail', 'mata_kuliah_id', 'krs_id');
     }
+
+    public function jadwal()
+    {
+        return $this->hasMany(Jadwal::class);
+    }
+
+    public function dosen()
+    {
+        return $this->belongsTo(Dosen::class, 'dosen_nidn', 'nidn');
+    }
 }

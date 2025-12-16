@@ -2,8 +2,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 
-export default function Index({ auth, krs, availableMataKuliah, mahasiswa }) {
+export default function Index({ auth, krs, availableMataKuliah, mahasiswa, currentSemester }) {
     const [selectedMk, setSelectedMk] = useState([]);
+    const currentYear = new Date().getFullYear();
+    const academicYear = `${currentYear}/${currentYear + 1}`;
 
     // Initialize selected if KRS exists
     useEffect(() => {
@@ -56,7 +58,7 @@ export default function Index({ auth, krs, availableMataKuliah, mahasiswa }) {
             <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
                 <div className="flex justify-between items-center mb-4">
                     <div>
-                        <h3 className="text-lg font-bold">Semester 3 - 2025/2026</h3>
+                        <h3 className="text-lg font-bold">Semester {currentSemester} - {academicYear}</h3>
                         <p className="text-gray-600">Mahasiswa: {mahasiswa.nama} ({mahasiswa.nim})</p>
                     </div>
                     <div className="text-right">

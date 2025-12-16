@@ -13,6 +13,7 @@ class Dosen extends Model
     protected $primaryKey = 'nidn';
     public $incrementing = false;
     protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = ['nidn', 'user_id', 'nama', 'bidang_keahlian', 'prodi_id'];
 

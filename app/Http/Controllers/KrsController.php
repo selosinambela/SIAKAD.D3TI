@@ -21,21 +21,38 @@ class KrsController extends Controller
 
         $mahasiswa = $user->mahasiswa;
         
+        // Logic Dynamic Semester based on NIM (Assumed Format: 220xxxxx -> 2022)
+        $angkatan = '20' . substr($mahasiswa->nim, 0, 2);
+        $currentYear = date('Y');
+        $currentMonth = date('n');
+
+        // Logic sederhana: Ganjil (Sept-Jan), Genap (Feb-Agust)
+        // Tahun ke-1: Sem 1 (Ganjil), Sem 2 (Genap)
+        $yearDiff = $currentYear - intval($angkatan);
+        $semester = ($yearDiff * 2) + ($currentMonth >= 8 ? 1 : 0);
+        if ($currentMonth < 2) $semester -= 1; // Correction for Jan (still Gasal)
+        if ($semester < 1) $semester = 1; // Minimum Sem 1
+
+        // Override if semester is too high or logic outlier, capped at 6 (D3) + extension
+        // For Demo/Testing: If user specifically asks, we can make this editable, 
+        // but for now automation is safer than schema changes.
+
         // Get current KRS if exists
         $krs = Krs::with('mataKuliah')
             ->where('mahasiswa_nim', $mahasiswa->nim)
-            ->where('semester', 3) // Hardcoded for demo/MVP, ideally dynamic
+            ->where('semester', $semester)
             ->first();
 
         // Get Available Mata Kuliah for this semester
-        $mataKuliah = MataKuliah::where('semester', 3) // Hardcoded for demo
+        $mataKuliah = MataKuliah::where('semester', $semester)
             ->where('prodi_id', $mahasiswa->prodi_id)
             ->get();
 
         return Inertia::render('KRS/Index', [
             'krs' => $krs,
             'availableMataKuliah' => $mataKuliah,
-            'mahasiswa' => $mahasiswa
+            'mahasiswa' => $mahasiswa,
+            'currentSemester' => $semester // Pass to frontend for info
         ]);
     }
 
@@ -49,12 +66,21 @@ class KrsController extends Controller
             'mata_kuliah_ids.*' => 'exists:mata_kuliah,id',
         ]);
 
+        // Calculate Semester again to be safe
+        $angkatan = '20' . substr($mahasiswa->nim, 0, 2);
+        $currentYear = date('Y');
+        $currentMonth = date('n');
+        $yearDiff = $currentYear - intval($angkatan);
+        $semester = ($yearDiff * 2) + ($currentMonth >= 8 ? 1 : 0);
+        if ($currentMonth < 2) $semester -= 1;
+        if ($semester < 1) $semester = 1;
+
         // Create or Update KRS
         $krs = Krs::firstOrCreate(
             [
                 'mahasiswa_nim' => $mahasiswa->nim,
-                'semester' => 3, // demo
-                'tahun_akademik' => '2025/2026'
+                'semester' => $semester,
+                'tahun_akademik' => $currentYear . '/' . ($currentYear + 1)
             ],
             ['status' => 'draft']
         );
@@ -71,9 +97,18 @@ class KrsController extends Controller
     {
         $user = Auth::user();
         $mahasiswa = $user->mahasiswa;
+
+        // Calculate Semester dynamically
+        $angkatan = '20' . substr($mahasiswa->nim, 0, 2);
+        $currentYear = date('Y');
+        $currentMonth = date('n');
+        $yearDiff = $currentYear - intval($angkatan);
+        $semester = ($yearDiff * 2) + ($currentMonth >= 8 ? 1 : 0);
+        if ($currentMonth < 2) $semester -= 1;
+        if ($semester < 1) $semester = 1;
         
         $krs = Krs::where('mahasiswa_nim', $mahasiswa->nim)
-             ->where('semester', 3)
+             ->where('semester', $semester)
              ->firstOrFail();
              
         $krs->update(['status' => 'diajukan']);
@@ -91,9 +126,15 @@ class KrsController extends Controller
             return redirect()->route('dashboard');
         }
 
-        // Ideally filtering by Dosen Wali, but for MVP: all pending KRS
+        $dosen = $user->dosen;
+        if (!$dosen) return redirect()->route('dashboard');
+
+        // Filter: Hanya tampilkan KRS milik mahasiswa yanng Dosen Walinya adalah user ini
         $pendingKrs = Krs::with(['mahasiswa', 'mataKuliah'])
             ->where('status', 'diajukan')
+            ->whereHas('mahasiswa', function ($q) use ($dosen) {
+                $q->where('dosen_wali_nidn', $dosen->nidn);
+            })
             ->get();
 
         return Inertia::render('KRS/Approval', [

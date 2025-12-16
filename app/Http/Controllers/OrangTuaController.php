@@ -12,7 +12,14 @@ class OrangTuaController extends Controller
         $user = auth()->user();
         if ($user->role !== 'orang_tua') abort(403);
 
-        $mahasiswa = $user->orangTua->mahasiswa;
+        $mahasiswa = $user->orangTua->mahasiswa->first();
+        
+        if (!$mahasiswa) {
+            return Inertia::render('OrangTua/Nilai', [
+                'mahasiswa' => null,
+                'nilai' => []
+            ]);
+        }
         
         // Fetch grades for the student
         $nilai = \App\Models\Nilai::with('mataKuliah')
@@ -30,7 +37,14 @@ class OrangTuaController extends Controller
         $user = auth()->user();
         if ($user->role !== 'orang_tua') abort(403);
 
-        $mahasiswa = $user->orangTua->mahasiswa;
+        $mahasiswa = $user->orangTua->mahasiswa->first();
+        
+        if (!$mahasiswa) {
+             return Inertia::render('OrangTua/Kehadiran', [
+                'mahasiswa' => null,
+                'absensi' => []
+            ]);
+        }
 
         // Fetch attendance
         $absensi = \App\Models\Absensi::with('mataKuliah')
@@ -49,7 +63,16 @@ class OrangTuaController extends Controller
         $user = auth()->user();
         if ($user->role !== 'orang_tua') abort(403);
 
-        $mahasiswa = $user->orangTua->mahasiswa;
+        $mahasiswa = $user->orangTua->mahasiswa->first();
+
+        if (!$mahasiswa) {
+             return Inertia::render('OrangTua/KHS', [
+                'mahasiswa' => null,
+                'transkrip' => [],
+                'ipk' => 0,
+                'totalSks' => 0
+            ]);
+        }
 
         // Calculate KHS (Using logic similar to KhsController)
         $krsDetails = \App\Models\KrsDetail::whereHas('krs', function($q) use ($mahasiswa) {

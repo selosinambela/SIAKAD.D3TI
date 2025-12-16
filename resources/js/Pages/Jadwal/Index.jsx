@@ -2,16 +2,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head } from '@inertiajs/react';
 
-export default function Index({ auth }) {
-    // Mock schedule data
-    const schedule = [
-        { day: 'Senin', time: '08:00 - 10:30', mk: 'Pemrograman Web', room: 'Lab Kom 1', dosen: 'Dr. Dosen A' },
-        { day: 'Senin', time: '13:00 - 15:30', mk: 'Basis Data', room: 'Lab Kom 2', dosen: 'Dr. Dosen B' },
-        { day: 'Selasa', time: '08:00 - 10:30', mk: 'Algoritma', room: 'R. Teori 3', dosen: 'Dr. Dosen C' },
-        { day: 'Rabu', time: '10:00 - 12:00', mk: 'Bahasa Inggris', room: 'R. Teori 1', dosen: 'Mrs. English' },
-        { day: 'Kamis', time: '08:00 - 11:00', mk: 'Jaringan Komputer', room: 'Lab Jaringan', dosen: 'Mr. Network' },
-        { day: 'Jumat', time: '09:00 - 11:00', mk: 'Pancasila', room: 'R. Teori 2', dosen: 'Mr. Panca' },
-    ];
+export default function Index({ auth, rawSchedule }) {
+    // Use the prop from controller, fallback to empty array if undefined
+    const schedule = rawSchedule || [];
 
     return (
         <AuthenticatedLayout

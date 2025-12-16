@@ -31,16 +31,9 @@ class NilaiController extends Controller
         
         // Find students enrolled in this course via KRS (approved only)
         // Note: For demo simplicity, we get all students who have this course in their KRS
-        $enrolledNim = KrsDetail::where('mata_kuliah_id', $mataKuliahId)
-            ->whereHas('krs', function($q) {
-                $q->where('status', 'disetujui');
-            })
-            ->pluck('krs.mahasiswa_nim'); // This might need join, simpler:
-            
-        // Refined Query
         $students = Mahasiswa::whereHas('krs', function($q) use ($mataKuliahId) {
             $q->where('status', 'disetujui')
-              ->whereHas('details', function($d) use ($mataKuliahId) {
+              ->whereHas('krsDetails', function($d) use ($mataKuliahId) {
                   $d->where('mata_kuliah_id', $mataKuliahId);
               });
         })->with(['nilai' => function($q) use ($mataKuliahId) {

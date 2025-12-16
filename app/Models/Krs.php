@@ -23,4 +23,9 @@ class Krs extends Model
     {
         return $this->belongsToMany(MataKuliah::class, 'krs_detail', 'krs_id', 'mata_kuliah_id');
     }
+
+    public function krsDetails()
+    {
+        return $this->hasMany(KrsDetail::class, 'krs_id');
+    }
 }
